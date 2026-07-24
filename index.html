@@ -1767,6 +1767,11 @@
             <i class="fas fa-volume-up text-base"></i>
         </button>
 
+        <!-- Notifications Toggle Button -->
+        <button id="notify-toggle" class="fade-out" onclick="registerServiceWorkerAndSubscribe()" title="Enable Notifications" style="right:72px;">
+            <i class="fas fa-bell text-base"></i>
+        </button>
+
         <!-- Background Audio (looping) -->
         <audio id="bg-audio" preload="auto" loop>
             <source src="assets/music/Bundle of Joy (From Inside Out).mp3" type="audio/mpeg">
@@ -1823,7 +1828,7 @@
                         <textarea id="rsvp-wish" rows="2" placeholder="Selamat pengantin baru! Semoga kekal hingga ke anak cucu..." class="w-full px-3.5 py-2.5 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-emerald-400 focus:outline-none resize-none"></textarea>
                     </div>
 
-                    <button type="submit" class="btn-primary w-full justify-center mt-2 py-3 text-sm">
+                    <button id="rsvp-submit" type="submit" class="btn-primary w-full justify-center mt-2 py-3 text-sm">
                         <i class="fas fa-check"></i> Hantar RSVP
                     </button>
                 </form>
@@ -1876,11 +1881,14 @@
         let isAudioOptionEnabled = true;
         const bgAudio = document.getElementById('bg-audio');
 
-        let wishesList = [
+        var wishesList = [
             { name: "Farah & Imran", text: "Tahniah Athirah & Aiman! Semoga ikatan perkahwinan ini sentiasa diberkati Allah SWT hingga ke syurga." },
             { name: "Cikgu Zainab", text: "Selamat pengantin baru wahai anakanda. Semoga kekal bahagia & diberikan keturunan yang soleh/solehah." },
             { name: "Khairul Nizam", text: "Barakallahulakuma wa baraka 'alaikuma wa jama'a bainakuma fii khair!" }
         ];
+        // Pagination state for wishes wall
+        var wishesPerPage = 6;
+        var wishesPage = 1;
 
         function showToast(message, type = 'info') {
             const toast = document.getElementById('custom-toast');
@@ -2091,6 +2099,13 @@
 
         function handleRSVPSubmit(e) {
             e.preventDefault();
+            // prevent multiple clicks by disabling submit button immediately
+            const submitBtn = document.getElementById('rsvp-submit');
+            if (submitBtn) {
+                submitBtn.disabled = true;
+                submitBtn.setAttribute('aria-disabled', 'true');
+                submitBtn.classList.add('opacity-60', 'cursor-not-allowed');
+            }
             const name = document.getElementById('rsvp-name').value;
             const category = document.getElementById('rsvp-category').value;
             const status = document.getElementById('rsvp-status').value;
@@ -2099,10 +2114,17 @@
 
             closeRSVPModal();
 
-            if (wish) {
-                wishesList.unshift({ name, text: wish });
-                renderWishes();
+            // Require a wish/ucapan to submit RSVP
+            if (!wish) {
+                showToast('Sila masukkan ucapan terlebih dahulu.', 'error');
+                // keep button disabled per requirement (only refresh will re-enable)
+                return;
             }
+
+            wishesList.unshift({ name, text: wish });
+            // show newest on first page
+            wishesPage = 1;
+            renderWishes();
 
             showToast(`Terima kasih ${name}! Pengesahan (${category} - ${status} - ${pax} pax) berjaya direkodkan.`, 'success');
             document.getElementById('rsvp-form').reset();
@@ -2112,14 +2134,54 @@
         function renderWishes() {
             const container = document.getElementById('wishes-wall');
             const countEl = document.getElementById('wish-count');
-            countEl.innerText = `${wishesList.length} Ucapan`;
+            const list = (window.wishesList && window.wishesList.length >= 0) ? window.wishesList : wishesList;
+            const total = list.length;
+            const totalPages = Math.max(1, Math.ceil(total / wishesPerPage));
 
-            container.innerHTML = wishesList.map(w => `
+            if (wishesPage > totalPages) wishesPage = totalPages;
+            if (wishesPage < 1) wishesPage = 1;
+
+            const start = (wishesPage - 1) * wishesPerPage;
+            const pageItems = list.slice(start, start + wishesPerPage);
+
+            countEl.innerText = `${total} Ucapan`;
+
+            container.innerHTML = pageItems.map(w => `
                 <div class="bg-stone-50 border border-stone-200 rounded-xl p-3.5 text-xs md:text-sm">
                     <p class="font-bold text-gray-900 font-serif text-sm md:text-base mb-1">${escapeHtml(w.name)}</p>
                     <p class="text-gray-700 leading-relaxed">${escapeHtml(w.text)}</p>
                 </div>
             `).join('');
+
+            // Pagination controls (Prev / Page x / Next)
+            const paginationId = 'wishes-pagination';
+            let paginationEl = document.getElementById(paginationId);
+            if (!paginationEl) {
+                paginationEl = document.createElement('div');
+                paginationEl.id = paginationId;
+                paginationEl.className = 'mt-3 flex items-center justify-between';
+                // insert after the wishes container
+                container.parentNode.insertBefore(paginationEl, container.nextSibling);
+            }
+
+            if (totalPages <= 1) {
+                paginationEl.innerHTML = '';
+                return;
+            }
+
+            paginationEl.innerHTML = `
+                <div class="text-sm text-gray-600">Page ${wishesPage} / ${totalPages}</div>
+                <div class="flex gap-2">
+                    <button id="wishes-prev" class="px-3 py-1 rounded bg-white border text-sm" ${wishesPage===1? 'disabled': ''}>&larr; Sebelum</button>
+                    <button id="wishes-next" class="px-3 py-1 rounded bg-white border text-sm" ${wishesPage===totalPages? 'disabled': ''}>Seterusnya &rarr;</button>
+                </div>
+            `;
+
+            const prevBtn = document.getElementById('wishes-prev');
+            const nextBtn = document.getElementById('wishes-next');
+
+            if (prevBtn) prevBtn.onclick = () => { if (wishesPage > 1) { wishesPage--; renderWishes(); } };
+            if (nextBtn) nextBtn.onclick = () => { if (wishesPage < totalPages) { wishesPage++; renderWishes(); } };
         }
 
         function escapeHtml(text) {
@@ -2150,4 +2212,184 @@
         })();
     </script>
 </body>
+<!-- Firebase client: initialize app and connect RSVP form to Firestore -->
+<script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/12.1.0/firebase-app.js";
+    import { getFirestore, collection, addDoc, serverTimestamp, query, orderBy, onSnapshot } from "https://www.gstatic.com/firebasejs/12.1.0/firebase-firestore.js";
+    import { getAnalytics } from "https://www.gstatic.com/firebasejs/12.1.0/firebase-analytics.js";
+
+    // Firebase config (provided)
+    const firebaseConfig = {
+        apiKey: "AIzaSyBcEMNa4NJUL_Xw6umCSQqRhugP-JpALVA",
+        authDomain: "jemputan-athirah.firebaseapp.com",
+        databaseURL: "https://jemputan-athirah-default-rtdb.asia-southeast1.firebasedatabase.app",
+        projectId: "jemputan-athirah",
+        storageBucket: "jemputan-athirah.firebasestorage.app",
+        messagingSenderId: "599384655040",
+        appId: "1:599384655040:web:850fcf5515f0871db11925",
+        measurementId: "G-8SWTMRCXQ2"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const analytics = getAnalytics(app);
+    const db = getFirestore(app);
+
+    const rsvpsCol = collection(db, 'rsvps');
+    const wishesCol = collection(db, 'wishes');
+
+    // Listen for realtime updates to wishes and render
+    const wishesQuery = query(wishesCol, orderBy('createdAt', 'desc'));
+    onSnapshot(wishesQuery, snap => {
+        window.wishesList = snap.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+        console.log('Firestore wishes snapshot — count:', window.wishesList.length);
+        if (typeof renderWishes === 'function') renderWishes();
+    });
+
+    // Override submit handler to write to Firestore
+    window.handleRSVPSubmit = async function(e) {
+        e.preventDefault();
+        const name = document.getElementById('rsvp-name').value.trim();
+        const category = document.getElementById('rsvp-category').value;
+        const status = document.getElementById('rsvp-status').value;
+        const pax = document.getElementById('rsvp-pax').value;
+        const wish = document.getElementById('rsvp-wish').value.trim();
+
+        // Enforce wish is required
+        if (!wish) {
+            if (typeof showToast === 'function') showToast('Sila masukkan ucapan terlebih dahulu.', 'error');
+            return;
+        }
+
+        // disable submit button to prevent multiple submissions
+        const submitBtn = document.getElementById('rsvp-submit');
+        if (submitBtn) {
+            submitBtn.disabled = true;
+            submitBtn.setAttribute('aria-disabled', 'true');
+            submitBtn.classList.add('opacity-60', 'cursor-not-allowed');
+        }
+
+        try {
+            await addDoc(rsvpsCol, {
+                name,
+                category,
+                status,
+                pax: Number(pax),
+                wish: wish || '',
+                createdAt: serverTimestamp()
+            });
+
+            if (wish) {
+                await addDoc(wishesCol, {
+                    name,
+                    text: wish,
+                    createdAt: serverTimestamp()
+                });
+            }
+
+            // close modal, reset form, show toast (uses existing functions)
+            if (typeof closeRSVPModal === 'function') closeRSVPModal();
+            document.getElementById('rsvp-form').reset();
+            if (typeof updatePaxOptions === 'function') updatePaxOptions();
+            if (typeof showToast === 'function') showToast(`Terima kasih ${name}! Pengesahan anda telah disimpan.`, 'success');
+        } catch (err) {
+            console.error('Firestore write failed', err);
+            if (typeof showToast === 'function') showToast('Ralat semasa menyimpan RSVP. Sila cuba lagi.', 'error');
+        }
+    };
+</script>
+
+<script type="module">
+    import { getApp } from "https://www.gstatic.com/firebasejs/12.1.0/firebase-app.js";
+    import { getFirestore, collection, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/12.1.0/firebase-firestore.js";
+
+    // VAPID public key provided by user
+    const VAPID_PUBLIC_KEY = 'BHbpUoeq5Z0cgTSD4TX3XmK_9YGSOestZbLsF-H6dDj3FELf4MT7jqM2H_w8OQnw0envTtdMPWF1HE0IM6zvPj8';
+
+    // Use already-initialized Firebase app
+    const app = getApp();
+    const db = getFirestore(app);
+
+    function urlBase64ToUint8Array(base64String) {
+        const padding = '='.repeat((4 - base64String.length % 4) % 4);
+        const base64 = (base64String + padding).replace(/-/g, '+').replace(/_/g, '/');
+        const rawData = window.atob(base64);
+        const outputArray = new Uint8Array(rawData.length);
+        for (let i = 0; i < rawData.length; ++i) {
+            outputArray[i] = rawData.charCodeAt(i);
+        }
+        return outputArray;
+    }
+
+    window.registerServiceWorkerAndSubscribe = async function() {
+        if (!('serviceWorker' in navigator) || !('PushManager' in window)) {
+            alert('Push notifications are not supported in this browser.');
+            return;
+        }
+
+        try {
+            const reg = await navigator.serviceWorker.register('/sw.js');
+            // Request permission
+            const perm = await Notification.requestPermission();
+            if (perm !== 'granted') {
+                showToast('Keizinan notifikasi ditolak.', 'error');
+                return;
+            }
+
+            const sub = await reg.pushManager.subscribe({
+                userVisibleOnly: true,
+                applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC_KEY)
+            });
+
+            // Store subscription in Firestore
+            const subsCol = collection(db, 'pushSubscriptions');
+            await addDoc(subsCol, {
+                endpoint: sub.endpoint,
+                keys: sub.toJSON().keys,
+                createdAt: serverTimestamp(),
+                ua: navigator.userAgent
+            });
+
+            showToast('Berjaya melanggan notifikasi. Terima kasih!', 'success');
+        } catch (err) {
+            console.error('Subscription failed', err);
+            showToast('Langganan notifikasi gagal.', 'error');
+        }
+    };
+</script>
+
 </html>
+
+<!-- Auto-create test RSVP when visiting with ?autocreate_rsvp=1 -->
+<script>
+    (function() {
+        try {
+            const params = new URLSearchParams(window.location.search);
+            if (params.get('autocreate_rsvp') === '1') {
+                const name = 'Test User';
+                const category = 'Keluarga';
+                const status = 'Hadir';
+                const pax = '1';
+                const wish = 'Ini data ujian';
+
+                // fill form fields if present
+                const elName = document.getElementById('rsvp-name');
+                const elCategory = document.getElementById('rsvp-category');
+                const elStatus = document.getElementById('rsvp-status');
+                const elPax = document.getElementById('rsvp-pax');
+                const elWish = document.getElementById('rsvp-wish');
+
+                if (elName) elName.value = name;
+                if (elCategory) elCategory.value = category;
+                if (elStatus) elStatus.value = status;
+                if (elPax) elPax.value = pax;
+                if (elWish) elWish.value = wish;
+
+                // call the handler (it will write to Firestore)
+                if (typeof handleRSVPSubmit === 'function') {
+                    // create a fake event with preventDefault
+                    handleRSVPSubmit({ preventDefault: () => {} });
+                }
+            }
+        } catch (e) { console.error(e); }
+    })();
+</script>
