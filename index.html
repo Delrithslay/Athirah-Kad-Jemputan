@@ -1622,6 +1622,13 @@
                                 <p class="text-gray-600 text-xs md:text-sm">Jalan Panji Alam, Kuala Terengganu</p>
                             </div>
                         </div>
+                        <div class="mt-4 flex items-center justify-center">
+                            <button onclick="openAkadModal()" class="btn-primary w-full md:w-auto px-4 py-2 flex items-center gap-3" title="Untuk Ahli Keluarga Sahaja">
+                                <i class="fas fa-calendar-check"></i>
+                                <span>Tentatif Majlis Akad Nikah</span>
+                                <span class="ml-2 text-xs bg-emerald-100 text-emerald-800 px-2 py-1 rounded-full font-semibold">Ahli Keluarga Sahaja</span>
+                            </button>
+                        </div>
                     </div>
 
                     <!-- Interactive Google Map Box -->
@@ -1832,6 +1839,54 @@
                         <i class="fas fa-check"></i> Hantar RSVP
                     </button>
                 </form>
+            </div>
+        </div>
+
+        <!-- Akad Nikah Tentative Modal (Family only) -->
+        <div id="akad-modal" class="modal">
+            <div class="modal-content">
+                <span class="close-modal" onclick="closeAkadModal()">&times;</span>
+                <div class="w-14 h-14 bg-emerald-100 rounded-full flex items-center justify-center mx-auto mb-3 text-emerald-900 text-2xl">
+                    <i class="fas fa-calendar-day"></i>
+                </div>
+                <h3 class="font-serif text-xl font-bold text-gray-800 mb-1">Tentatif Majlis Akad Nikah</h3>
+                <p class="text-xs md:text-sm text-gray-600 mb-4">Maklumat tentatif majlis akad nikah. Hanya untuk ahli keluarga.</p>
+
+                <div class="text-left space-y-3">
+                    <div class="p-3 rounded-lg border bg-white">
+                        <p class="font-semibold">08:30</p>
+                        <p class="text-sm text-gray-600">Semua ahli keluarga berkumpul di ruang majlis.</p>
+                    </div>
+
+                    <div class="p-3 rounded-lg border bg-white">
+                        <p class="font-semibold">09:00</p>
+                        <p class="text-sm text-gray-600">Majlis akad nikah.</p>
+                    </div>
+
+                    <div class="p-3 rounded-lg border bg-white">
+                        <p class="font-semibold">09:30</p>
+                        <p class="text-sm text-gray-600">Sesi batal air sembahyang.</p>
+                    </div>
+
+                    <div class="p-3 rounded-lg border bg-white">
+                        <p class="font-semibold">10:00</p>
+                        <p class="text-sm text-gray-600">Sesi bergambar.</p>
+                    </div>
+
+                    <div class="p-3 rounded-lg border bg-white">
+                        <p class="font-semibold">10:30</p>
+                        <p class="text-sm text-gray-600">Rehat (Persiapan Pengantin untuk bersanding).</p>
+                    </div>
+
+                    <div class="p-3 rounded-lg border bg-white">
+                        <p class="font-semibold">Lokasi</p>
+                        <p class="text-sm text-gray-600">Lot 2797, Lorong Beringin, Jalan Panji Alam, Kuala Terengganu</p>
+                    </div>
+                </div>
+
+                <div class="mt-4 text-right">
+                    <button class="btn-primary px-4 py-2" onclick="closeAkadModal()">Tutup</button>
+                </div>
             </div>
         </div>
 
@@ -2068,6 +2123,14 @@
 
         function closeContactModal() {
             document.getElementById('contact-modal').classList.remove('show');
+        }
+
+        function openAkadModal() {
+            document.getElementById('akad-modal').classList.add('show');
+        }
+
+        function closeAkadModal() {
+            document.getElementById('akad-modal').classList.remove('show');
         }
 
         function updatePaxOptions() {
