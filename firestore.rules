@@ -10,7 +10,8 @@ service cloud.firestore {
       allow read, update, delete: if false;
     }
 
-    // Allow clients to create RSVP entries (but not read them)
+    // Allow clients to create RSVP entries. Also allow read so clients can
+    // display RSVP wishes on the public wishes wall. Updates/deletes remain denied.
     match /rsvps/{rsvpId} {
       allow create: if request.resource.data.name is string
                     && request.resource.data.category is string
@@ -19,7 +20,9 @@ service cloud.firestore {
                     && request.resource.data.pax >= 1
                     && request.resource.data.pax <= 10
                     && (request.resource.data.wish is string || request.resource.data.wish == null);
-      allow read, update, delete: if false;
+      // Allow public reads so the client can list RSVP wishes.
+      allow read: if true;
+      allow update, delete: if false;
     }
 
     // Allow wishes to be created and read (for the wishes wall)

@@ -1576,7 +1576,7 @@
                     <p class="font-bold text-gray-900 text-lg md:text-xl font-serif mb-4">Rosmawati Abu Bakar</p>
                     
                     <p class="text-sm md:text-base text-gray-700 leading-relaxed mb-5 max-w-lg mx-auto">
-                        mempersilakan Dato' / Datin / Tuan / Puan / Encik / Cik sekeluarga hadir ke majlis perkahwinan puteri kami:
+                        mempersilakan Dato' / Datin / Tuan / Puan / Encik / Cik sekeluarga hadir ke majlis perkahwinan puteri kami dan pasangannya:
                     </p>
                     
                     <div class="py-4 px-4 bg-gradient-to-r from-emerald-50 via-amber-50/50 to-emerald-50 rounded-2xl border border-emerald-300 my-2 shadow-sm max-w-md mx-auto">
@@ -1636,7 +1636,7 @@
                         <div class="relative w-full h-56 md:h-60 rounded-2xl overflow-hidden border border-emerald-300 shadow-sm mb-3">
                             <iframe 
                                 title="Peta Lokasi Majlis Google Maps"
-                                src="https://maps.google.com/maps?q=Lot+2797,+Lorong+Beringin,+Jalan+Panji+Alam,+Kuala+Terengganu&t=&z=15&ie=UTF8&iwloc=&output=embed" 
+                                src="https://maps.google.com/maps?q=5.311386,103.1418902&z=17&output=embed" 
                                 class="w-full h-full border-0 rounded-2xl" 
                                 allowfullscreen="" 
                                 loading="lazy" 
@@ -1713,7 +1713,10 @@
                         <i class="fas fa-comments text-emerald-800 text-lg"></i>
                         <h3 class="font-serif text-lg md:text-xl font-bold text-gray-800">Dinding Ucapan Tetamu</h3>
                     </div>
-                    <span class="text-xs md:text-sm bg-emerald-100 text-emerald-900 px-3 py-1 rounded-full font-bold border border-emerald-200" id="wish-count">3 Ucapan</span>
+                    <div class="flex items-center gap-2">
+                        <span class="text-xs md:text-sm bg-emerald-100 text-emerald-900 px-3 py-1 rounded-full font-bold border border-emerald-200" id="wish-count">3 Ucapan</span>
+                        <span class="text-xs md:text-sm bg-amber-50 text-amber-800 px-3 py-1 rounded-full font-bold border border-amber-100" id="attendance-count">0 Kehadiran</span>
+                    </div>
                 </div>
                 
                 <div id="wishes-wall" class="flex flex-col gap-3.5 text-left max-h-64 overflow-y-auto pr-1">
@@ -1805,9 +1808,7 @@
                         <label class="block text-xs md:text-sm font-semibold text-gray-700 mb-1">Kategori Tetamu</label>
                         <select id="rsvp-category" required onchange="updatePaxOptions()" class="w-full px-3.5 py-2.5 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-emerald-400 focus:outline-none bg-white">
                             <option value="Keluarga">Keluarga</option>
-                            <option value="Rakan Kerja">Rakan Kerja</option>
-                            <option value="Kawan">Kawan</option>
-                            <option value="Tetamu Luar">Tetamu Luar</option>
+                            <option value="Tetamu">Tetamu</option>
                         </select>
                     </div>
 
@@ -1832,7 +1833,8 @@
 
                     <div>
                         <label class="block text-xs md:text-sm font-semibold text-gray-700 mb-1">Ucapan & Doa (Pilihan)</label>
-                        <textarea id="rsvp-wish" rows="2" placeholder="Selamat pengantin baru! Semoga kekal hingga ke anak cucu..." class="w-full px-3.5 py-2.5 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-emerald-400 focus:outline-none resize-none"></textarea>
+                        <textarea id="rsvp-wish" rows="2" maxlength="200" oninput="updateWishCount()" placeholder="Selamat pengantin baru! Semoga kekal hingga ke anak cucu..." class="w-full px-3.5 py-2.5 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-emerald-400 focus:outline-none resize-none"></textarea>
+                        <div id="rsvp-wish-help" class="text-xs text-gray-500 mt-1">0 / 200</div>
                     </div>
 
                     <button id="rsvp-submit" type="submit" class="btn-primary w-full justify-center mt-2 py-3 text-sm">
@@ -1942,7 +1944,7 @@
             { name: "Khairul Nizam", text: "Barakallahulakuma wa baraka 'alaikuma wa jama'a bainakuma fii khair!" }
         ];
         // Pagination state for wishes wall
-        var wishesPerPage = 6;
+        var wishesPerPage = 5;
         var wishesPage = 1;
 
         function showToast(message, type = 'info') {
@@ -2092,11 +2094,11 @@
         }
 
         function openNavMap() {
-            window.open('https://maps.google.com/?q=Lot+2797,+Lorong+Beringin,+Jalan+Panji+Alam,+Kuala+Terengganu', '_blank');
+            window.open('https://maps.app.goo.gl/WRPr3No4BLEdBWR88', '_blank');
         }
 
         function openWazeMap() {
-            window.open('https://waze.com/ul?q=Lot+2797,+Lorong+Beringin,+Jalan+Panji+Alam,+Kuala+Terengganu&navigate=yes', '_blank');
+            window.open('https://waze.com/ul?ll=5.311386,103.1418902&navigate=yes', '_blank');
         }
 
         function scrollToSection(sectionId, el) {
@@ -2113,6 +2115,8 @@
         function openRSVPModal() { 
             document.getElementById('rsvp-modal').classList.add('show'); 
             updatePaxOptions();
+            // refresh wish counter when modal opens
+            if (typeof updateWishCount === 'function') updateWishCount();
         }
 
         function closeRSVPModal() { document.getElementById('rsvp-modal').classList.remove('show'); }
@@ -2160,6 +2164,14 @@
             }
         }
 
+        function updateWishCount() {
+            const ta = document.getElementById('rsvp-wish');
+            const help = document.getElementById('rsvp-wish-help');
+            if (!ta || !help) return;
+            const len = ta.value.length;
+            help.innerText = `${len} / 200`;
+        }
+
         function handleRSVPSubmit(e) {
             e.preventDefault();
             // prevent multiple clicks by disabling submit button immediately
@@ -2192,6 +2204,7 @@
             showToast(`Terima kasih ${name}! Pengesahan (${category} - ${status} - ${pax} pax) berjaya direkodkan.`, 'success');
             document.getElementById('rsvp-form').reset();
             updatePaxOptions();
+            if (typeof updateWishCount === 'function') updateWishCount();
         }
 
         function renderWishes() {
@@ -2298,13 +2311,39 @@
     const db = getFirestore(app);
 
     const rsvpsCol = collection(db, 'rsvps');
-    const wishesCol = collection(db, 'wishes');
 
-    // Listen for realtime updates to wishes and render
-    const wishesQuery = query(wishesCol, orderBy('createdAt', 'desc'));
-    onSnapshot(wishesQuery, snap => {
-        window.wishesList = snap.docs.map(doc => ({ id: doc.id, ...doc.data() }));
-        console.log('Firestore wishes snapshot — count:', window.wishesList.length);
+    // Listen for realtime updates to rsvps and use their `wish` field for the wishes wall
+    const rsvpsQuery = query(rsvpsCol, orderBy('createdAt', 'desc'));
+    onSnapshot(rsvpsQuery, snap => {
+        // Map RSVP docs to the shape expected by renderWishes: { id, name, text, createdAt }
+        window.wishesList = snap.docs
+            .map(d => {
+                const data = d.data();
+                return {
+                    id: d.id,
+                    name: data.name || 'Tetamu',
+                    text: (data.wish || '').toString(),
+                    createdAt: data.createdAt
+                };
+            })
+            .filter(w => w.text && w.text.trim().length > 0);
+
+        console.log('Firestore rsvps snapshot (using wish field) — count:', window.wishesList.length);
+        // compute total pax for confirmed attendees (status === 'Hadir')
+        try {
+            const totalAttendance = snap.docs
+                .map(d => d.data())
+                .filter(d => d.status === 'Hadir' || d.status === 'hadir')
+                .reduce((sum, d) => sum + (Number(d.pax) || 0), 0);
+
+            const attendanceEl = document.getElementById('attendance-count');
+            if (attendanceEl) {
+                attendanceEl.innerText = `${totalAttendance} Kehadiran`;
+            }
+        } catch (e) {
+            console.error('Failed to compute attendance total', e);
+        }
+
         if (typeof renderWishes === 'function') renderWishes();
     });
 
@@ -2316,6 +2355,8 @@
         const status = document.getElementById('rsvp-status').value;
         const pax = document.getElementById('rsvp-pax').value;
         const wish = document.getElementById('rsvp-wish').value.trim();
+        // enforce max 200 chars server-side and client-side
+        const shortWish = wish.slice(0, 200);
 
         // Enforce wish is required
         if (!wish) {
@@ -2332,27 +2373,21 @@
         }
 
         try {
+            // Write only to the `rsvps` collection. The wishes wall now reads `wish` from rsvps.
             await addDoc(rsvpsCol, {
                 name,
                 category,
                 status,
                 pax: Number(pax),
-                wish: wish || '',
+                wish: shortWish || '',
                 createdAt: serverTimestamp()
             });
-
-            if (wish) {
-                await addDoc(wishesCol, {
-                    name,
-                    text: wish,
-                    createdAt: serverTimestamp()
-                });
-            }
 
             // close modal, reset form, show toast (uses existing functions)
             if (typeof closeRSVPModal === 'function') closeRSVPModal();
             document.getElementById('rsvp-form').reset();
             if (typeof updatePaxOptions === 'function') updatePaxOptions();
+            if (typeof updateWishCount === 'function') updateWishCount();
             if (typeof showToast === 'function') showToast(`Terima kasih ${name}! Pengesahan anda telah disimpan.`, 'success');
         } catch (err) {
             console.error('Firestore write failed', err);
